@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Data Immersion & Wrangling — Internship Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ink:#0e1117;--ink2:#3a3f4d;--ink3:#6b7280;
+    --paper:#f7f5f0;--surface:#ffffff;--surface2:#f0ede7;
+    --accent:#d4522a;--accent2:#1a5c8a;--green:#2d6a4f;
+    --mono:'DM Mono',monospace;
+    --sans:'Instrument Sans',sans-serif;
+    --serif:'DM Serif Display',serif;
+    --radius:12px;--radius-sm:6px;
+  }
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;overflow-x:hidden}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:100;background:rgba(247,245,240,0.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(14,17,23,0.08);padding:0 clamp(1.5rem,5vw,4rem)}
+  .nav-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:60px}
+  .nav-brand{font-family:var(--serif);font-size:1.15rem;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}
+  .nav-brand span.pill{background:var(--accent);color:#fff;font-size:10px;font-family:var(--mono);padding:2px 8px;border-radius:20px;letter-spacing:.06em;text-transform:uppercase}
+  .nav-links{display:flex;gap:2rem;list-style:none}
+  .nav-links a{text-decoration:none;color:var(--ink2);font-size:14px;font-weight:500;transition:color .2s}
+  .nav-links a:hover{color:var(--accent)}
+
+  /* HERO */
+  .hero{max-width:1080px;margin:0 auto;padding:clamp(4rem,10vw,7rem) clamp(1.5rem,5vw,4rem) 3rem}
+  .hero-label{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:1.25rem;display:flex;align-items:center;gap:8px}
+  .hero-label::before{content:'';display:inline-block;width:28px;height:1.5px;background:var(--accent)}
+  h1{font-family:var(--serif);font-size:clamp(2.6rem,5.5vw,4.2rem);line-height:1.1;color:var(--ink);max-width:14ch;margin-bottom:1.5rem}
+  h1 em{color:var(--accent);font-style:italic}
+  .hero-sub{font-size:1.1rem;color:var(--ink2);max-width:52ch;margin-bottom:2.5rem;line-height:1.7}
+  .hero-ctas{display:flex;gap:1rem;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:.7rem 1.4rem;border-radius:var(--radius-sm);font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s}
+  .btn-primary{background:var(--ink);color:#fff}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(14,17,23,.18)}
+  .btn-outline{border:1.5px solid var(--ink2);color:var(--ink2);background:transparent}
+  .btn-outline:hover{border-color:var(--ink);color:var(--ink)}
+  .hero-stats{display:flex;gap:2.5rem;margin-top:3.5rem;padding-top:2rem;border-top:1px solid rgba(14,17,23,.1);flex-wrap:wrap}
+  .stat-item label{display:block;font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:4px}
+  .stat-item strong{font-size:1.7rem;font-family:var(--serif);color:var(--ink)}
+
+  /* SECTION */
+  section{max-width:1080px;margin:0 auto;padding:clamp(3rem,7vw,5rem) clamp(1.5rem,5vw,4rem)}
+  .section-tag{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);margin-bottom:.75rem}
+  h2{font-family:var(--serif);font-size:clamp(1.8rem,3.5vw,2.6rem);line-height:1.2;margin-bottom:1rem}
+  .divider{height:1px;background:rgba(14,17,23,.08);max-width:1080px;margin:0 auto 0 clamp(1.5rem,5vw,4rem)}
+
+  /* STEPS TIMELINE */
+  .steps{display:flex;flex-direction:column;gap:0}
+  .step{display:grid;grid-template-columns:80px 1fr;gap:0 2rem;position:relative}
+  .step:not(:last-child)::after{content:'';position:absolute;left:39px;top:56px;bottom:0;width:1.5px;background:rgba(14,17,23,.1)}
+  .step-num{display:flex;align-items:flex-start;padding-top:2px}
+  .step-circle{width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--mono);font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;z-index:1}
+  .step-body{padding-bottom:3rem}
+  .step-body h3{font-size:1.2rem;font-weight:600;color:var(--ink);margin-bottom:.5rem;margin-top:.35rem}
+  .step-body p{color:var(--ink2);margin-bottom:1rem;font-size:.95rem}
+  .step-tasks{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+  .step-tasks li{display:flex;align-items:flex-start;gap:.6rem;font-size:.9rem;color:var(--ink2)}
+  .step-tasks li::before{content:'→';color:var(--accent);font-family:var(--mono);flex-shrink:0;margin-top:1px}
+
+  /* CODE BLOCKS */
+  .code-card{background:var(--ink);border-radius:var(--radius);overflow:hidden;margin-top:1.25rem}
+  .code-header{display:flex;align-items:center;justify-content:space-between;padding:.6rem 1rem;background:rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.08)}
+  .code-header span{font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.08em}
+  .code-dots{display:flex;gap:5px}
+  .code-dots i{width:10px;height:10px;border-radius:50%}
+  pre{padding:1.25rem 1.5rem;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.75;color:#e2e8f0}
+  .kw{color:#f6a878}.fn{color:#7dd3fc}.str{color:#86efac}.cm{color:#64748b}.var{color:#c4b5fd}.num{color:#fde68a}
+
+  /* DELIVERABLES */
+  .deliverables-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem;margin-top:1.5rem}
+  .card{background:var(--surface);border:1px solid rgba(14,17,23,.08);border-radius:var(--radius);padding:1.5rem;transition:transform .2s,box-shadow .2s}
+  .card:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(14,17,23,.08)}
+  .card-icon{width:40px;height:40px;border-radius:var(--radius-sm);background:var(--surface2);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;font-size:20px}
+  .card h3{font-size:1rem;font-weight:600;color:var(--ink);margin-bottom:.4rem}
+  .card p{font-size:.875rem;color:var(--ink3);line-height:1.5}
+  .card-badge{display:inline-block;margin-top:.85rem;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;padding:3px 10px;border-radius:20px;background:var(--surface2);color:var(--ink3)}
+  .card.github .card-icon{background:#f0f7ff}
+  .card.linkedin .card-icon{background:#f0f9f4}
+
+  /* DATA DICTIONARY */
+  .dict-table-wrap{overflow-x:auto;margin-top:1.25rem}
+  table{width:100%;border-collapse:collapse;font-size:.875rem}
+  thead tr{background:var(--ink);color:#fff}
+  thead th{padding:.65rem 1rem;text-align:left;font-weight:500;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+  tbody tr{border-bottom:1px solid rgba(14,17,23,.06)}
+  tbody tr:hover{background:var(--surface2)}
+  tbody td{padding:.65rem 1rem;color:var(--ink2);vertical-align:top}
+  .type-badge{display:inline-block;padding:2px 8px;border-radius:3px;font-family:var(--mono);font-size:11px;font-weight:500}
+  .type-int{background:#dbeafe;color:#1e40af}
+  .type-str{background:#dcfce7;color:#166534}
+  .type-date{background:#fef3c7;color:#92400e}
+  .type-float{background:#ede9fe;color:#5b21b6}
+  .type-bool{background:#ffe4e6;color:#9f1239}
+
+  /* ISSUES SECTION */
+  .issues-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-top:1.25rem}
+  .issue-card{border-radius:var(--radius);padding:1.25rem;border:1px solid transparent}
+  .issue-card.missing{background:#fff7ed;border-color:#fed7aa}
+  .issue-card.dupes{background:#fef2f2;border-color:#fecaca}
+  .issue-card.format{background:#eff6ff;border-color:#bfdbfe}
+  .issue-card.outlier{background:#f0fdf4;border-color:#bbf7d0}
+  .issue-card h4{font-size:.9rem;font-weight:600;margin-bottom:.4rem}
+  .issue-card p{font-size:.825rem;color:var(--ink2);line-height:1.5}
+  .issue-pct{font-family:var(--mono);font-size:1.6rem;font-weight:500;margin-bottom:.3rem}
+
+  /* PIPELINE */
+  .pipeline{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:1.5rem}
+  .pipe-step{background:var(--surface);border:1px solid rgba(14,17,23,.1);border-radius:var(--radius-sm);padding:.5rem 1rem;font-size:.875rem;font-weight:500;color:var(--ink2);white-space:nowrap}
+  .pipe-arrow{color:var(--ink3);font-size:.8rem}
+
+  /* VIDEO CTA */
+  .video-cta{background:var(--ink);border-radius:var(--radius);padding:3rem;display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:center;margin-top:1.5rem}
+  .video-cta h3{font-family:var(--serif);font-size:1.6rem;color:#fff;margin-bottom:.5rem}
+  .video-cta p{color:rgba(255,255,255,.6);font-size:.9rem}
+  .video-thumb{width:160px;height:90px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.35rem;flex-shrink:0;cursor:pointer;transition:background .2s}
+  .video-thumb:hover{background:rgba(255,255,255,.1)}
+  .video-thumb svg{width:28px;height:28px;fill:rgba(255,255,255,.8)}
+  .video-thumb span{font-size:11px;color:rgba(255,255,255,.4);font-family:var(--mono)}
+
+  /* TOOLS */
+  .tools-row{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem}
+  .tool-chip{background:var(--surface);border:1px solid rgba(14,17,23,.1);border-radius:20px;padding:.35rem .9rem;font-size:.825rem;color:var(--ink2);display:flex;align-items:center;gap:.4rem}
+  .tool-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+  /* FOOTER */
+  footer{border-top:1px solid rgba(14,17,23,.08);padding:2rem clamp(1.5rem,5vw,4rem);text-align:center;font-size:.85rem;color:var(--ink3);font-family:var(--mono)}
+
+  /* RESPONSIVE */
+  @media(max-width:640px){
+    .step{grid-template-columns:48px 1fr}
+    .step:not(:last-child)::after{left:23px}
+    .video-cta{grid-template-columns:1fr;text-align:center}
+    .video-thumb{width:100%;height:72px}
+    .nav-links{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a class="nav-brand" href="#">
+      DataIntern <span class="pill">Week 1</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#steps">Steps</a></li>
+      <li><a href="#dictionary">Dictionary</a></li>
+      <li><a href="#cleaning">Cleaning</a></li>
+      <li><a href="#deliverables">Deliverables</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="overview">
+  <p class="hero-label">Internship Project · Module 1</p>
+  <h1>Data Immersion &amp; <em>Wrangling</em></h1>
+  <p class="hero-sub">Rapidly acquire, assess, clean, and transform a raw dataset into a polished, analysis-ready output — the critical foundation of every data project.</p>
+  <div class="hero-ctas">
+    <a href="#steps" class="btn btn-primary">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      View Project Steps
+    </a>
+    <a href="#deliverables" class="btn btn-outline">Deliverables</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item"><label>Objective</label><strong>3 Phases</strong></div>
+    <div class="stat-item"><label>Deliverables</label><strong>4 Outputs</strong></div>
+    <div class="stat-item"><label>Video Length</label><strong>3–5 min</strong></div>
+    <div class="stat-item"><label>Tools</label><strong>Python · SQL</strong></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- STEPS -->
+<section id="steps">
+  <p class="section-tag">Project Phases</p>
+  <h2>Three-phase workflow</h2>
+  <p style="color:var(--ink2);max-width:58ch;margin-bottom:2.5rem;font-size:.95rem">Each phase builds on the previous, taking you from raw data access through to a fully cleaned, analysis-ready dataset.</p>
+
+  <div class="steps">
+    <!-- Phase 1 -->
+    <div class="step">
+      <div class="step-num">
+        <div class="step-circle">01</div>
+      </div>
+      <div class="step-body">
+        <h3>Data Access &amp; Familiarization</h3>
+        <p>Gain access to the dataset and deeply understand its structure, contents, and business context before touching a single line of cleaning code.</p>
+        <ul class="step-tasks">
+          <li>Obtain access credentials or file export (CSV / database connection)</li>
+          <li>Run initial <code style="background:var(--surface2);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:12px">df.head()</code>, <code style="background:var(--surface2);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:12px">df.shape</code>, and <code style="background:var(--surface2);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:12px">df.dtypes</code> exploration</li>
+          <li>Create a comprehensive data dictionary for each column (name, type, business meaning, sample values)</li>
+          <li>Document potential business-relevant derived columns for later engineering</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Phase 2 -->
+    <div class="step">
+      <div class="step-num">
+        <div class="step-circle" style="background:var(--accent)">02</div>
+      </div>
+      <div class="step-body">
+        <h3>Data Quality Assessment</h3>
+        <p>Profile the raw dataset systematically to surface every quality issue before writing any fix — diagnosis before treatment.</p>
+        <ul class="step-tasks">
+          <li>Quantify missing values per column and per row; assess whether MCAR, MAR, or MNAR</li>
+          <li>Detect exact and fuzzy duplicates using key composite columns</li>
+          <li>Flag inconsistent formatting — mixed date formats, mixed casing, stray whitespace, currency symbols</li>
+          <li>Identify numerical outliers via IQR / z-score; document business logic exceptions</li>
+          <li>Produce a profiling report (e.g., via <code style="background:var(--surface2);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:12px">ydata-profiling</code>)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Phase 3 -->
+    <div class="step">
+      <div class="step-num">
+        <div class="step-circle" style="background:var(--green)">03</div>
+      </div>
+      <div class="step-body">
+        <h3>Data Cleaning &amp; Transformation</h3>
+        <p>Write reproducible scripts to resolve every identified quality issue and engineer new features that power downstream analysis.</p>
+        <ul class="step-tasks">
+          <li>Handle nulls: impute, drop, or flag depending on context and volume</li>
+          <li>Standardize date formats to ISO 8601; parse into <code style="background:var(--surface2);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:12px">datetime</code> objects</li>
+          <li>Normalize text: strip whitespace, apply <code style="background:var(--surface2);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:12px">.str.title()</code>, unify categories</li>
+          <li>Feature engineer: <code style="background:var(--surface2);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:12px">customer_age</code> from <code style="background:var(--surface2);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:12px">date_of_birth</code>, revenue bands, churn flags</li>
+          <li>Output the final cleaned CSV / Parquet with a version timestamp</li>
+        </ul>
+
+        <!-- Code block -->
+        <div class="code-card">
+          <div class="code-header">
+            <div class="code-dots">
+              <i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>
+            </div>
+            <span>clean_data.py · Python / Pandas</span>
+          </div>
+          <pre><span class="kw">import</span> pandas <span class="kw">as</span> <span class="var">pd</span>
+<span class="kw">import</span> numpy <span class="kw">as</span> <span class="var">np</span>
+<span class="kw">from</span> datetime <span class="kw">import</span> date
+
+<span class="cm"># ── 1. Load raw data ──────────────────────────────────</span>
+<span class="var">df</span> = pd.read_csv(<span class="str">'data/raw/transactions.csv'</span>)
+
+<span class="cm"># ── 2. Standardise column names ───────────────────────</span>
+<span class="var">df</span>.columns = (<span class="var">df</span>.columns
+               .str.strip()
+               .str.lower()
+               .str.replace(<span class="str">' '</span>, <span class="str">'_'</span>))
+
+<span class="cm"># ── 3. Drop exact duplicates ──────────────────────────</span>
+<span class="var">df</span> = <span class="var">df</span>.drop_duplicates(subset=[<span class="str">'order_id'</span>])
+
+<span class="cm"># ── 4. Parse &amp; standardise dates ─────────────────────</span>
+<span class="var">df</span>[<span class="str">'order_date'</span>] = pd.to_datetime(<span class="var">df</span>[<span class="str">'order_date'</span>],
+                                    infer_datetime_format=<span class="kw">True</span>)
+<span class="var">df</span>[<span class="str">'dob'</span>]        = pd.to_datetime(<span class="var">df</span>[<span class="str">'dob'</span>], errors=<span class="str">'coerce'</span>)
+
+<span class="cm"># ── 5. Feature engineering ───────────────────────────</span>
+<span class="var">today</span> = pd.Timestamp.today()
+<span class="var">df</span>[<span class="str">'customer_age'</span>]  = ((<span class="var">today</span> - <span class="var">df</span>[<span class="str">'dob'</span>]).dt.days // <span class="num">365</span>)
+<span class="var">df</span>[<span class="str">'revenue_band'</span>] = pd.cut(<span class="var">df</span>[<span class="str">'order_value'</span>],
+                             bins=[<span class="num">0</span>,<span class="num">50</span>,<span class="num">200</span>,<span class="num">500</span>,np.inf],
+                             labels=[<span class="str">'low'</span>,<span class="str">'mid'</span>,<span class="str">'high'</span>,<span class="str">'premium'</span>])
+
+<span class="cm"># ── 6. Handle missing values ──────────────────────────</span>
+<span class="var">df</span>[<span class="str">'region'</span>] = <span class="var">df</span>[<span class="str">'region'</span>].fillna(<span class="str">'Unknown'</span>)
+<span class="var">df</span> = <span class="var">df</span>.dropna(subset=[<span class="str">'order_id'</span>, <span class="str">'customer_id'</span>])
+
+<span class="cm"># ── 7. Export clean dataset ───────────────────────────</span>
+<span class="var">df</span>.to_csv(<span class="str">'data/clean/transactions_clean.csv'</span>, index=<span class="kw">False</span>)
+<span class="fn">print</span>(<span class="str">f"✓ Cleaned dataset: {<span class="var">df</span>.shape[<span class="num">0</span>]} rows × {<span class="var">df</span>.shape[<span class="num">1</span>]} cols"</span>)</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- DATA DICTIONARY -->
+<section id="dictionary">
+  <p class="section-tag">Phase 1 Output</p>
+  <h2>Data dictionary</h2>
+  <p style="color:var(--ink2);max-width:60ch;margin-bottom:1rem;font-size:.95rem">Document every variable before writing a single line of cleaning code. Below is a sample schema for a sales transactions dataset.</p>
+
+  <div class="dict-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Column name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Sample value</th>
+          <th>Business relevance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code style="font-family:var(--mono);font-size:12px">order_id</code></td>
+          <td><span class="type-badge type-str">string</span></td>
+          <td>Unique transaction identifier</td>
+          <td><code style="font-family:var(--mono);font-size:11px">ORD-00429</code></td>
+          <td>Primary key; deduplication anchor</td>
+        </tr>
+        <tr>
+          <td><code style="font-family:var(--mono);font-size:12px">customer_id</code></td>
+          <td><span class="type-badge type-str">string</span></td>
+          <td>Internal customer identifier</td>
+          <td><code style="font-family:var(--mono);font-size:11px">C-1042</code></td>
+          <td>Join key for customer segmentation</td>
+        </tr>
+        <tr>
+          <td><code style="font-family:var(--mono);font-size:12px">order_date</code></td>
+          <td><span class="type-badge type-date">date</span></td>
+          <td>Date transaction was placed</td>
+          <td><code style="font-family:var(--mono);font-size:11px">2024-03-15</code></td>
+          <td>Time-series trending, cohort analysis</td>
+        </tr>
+        <tr>
+          <td><code style="font-family:var(--mono);font-size:12px">order_value</code></td>
+          <td><span class="type-badge type-float">float</span></td>
+          <td>Total monetary value of order (GBP)</td>
+          <td><code style="font-family:var(--mono);font-size:11px">149.99</code></td>
+          <td>Revenue reporting, outlier detection</td>
+        </tr>
+        <tr>
+          <td><code style="font-family:var(--mono);font-size:12px">product_category</code></td>
+          <td><span class="type-badge type-str">string</span></td>
+          <td>Top-level product taxonomy</td>
+          <td><code style="font-family:var(--mono);font-size:11px">Electronics</code></td>
+          <td>Category-level P&amp;L, inventory planning</td>
+        </tr>
+        <tr>
+          <td><code style="font-family:var(--mono);font-size:12px">region</code></td>
+          <td><span class="type-badge type-str">string</span></td>
+          <td>Geographic sales region</td>
+          <td><code style="font-family:var(--mono);font-size:11px">North West</code></td>
+          <td>Regional performance breakdowns</td>
+        </tr>
+        <tr>
+          <td><code style="font-family:var(--mono);font-size:12px">dob</code></td>
+          <td><span class="type-badge type-date">date</span></td>
+          <td>Customer date of birth</td>
+          <td><code style="font-family:var(--mono);font-size:11px">1990-07-22</code></td>
+          <td>Derive <code style="font-family:var(--mono);font-size:11px">customer_age</code>; demographic targeting</td>
+        </tr>
+        <tr>
+          <td><code style="font-family:var(--mono);font-size:12px">is_returned</code></td>
+          <td><span class="type-badge type-bool">bool</span></td>
+          <td>Whether the order was returned</td>
+          <td><code style="font-family:var(--mono);font-size:11px">False</code></td>
+          <td>Returns rate KPI, net revenue calc</td>
+        </tr>
+        <tr style="background:rgba(212,82,42,.04)">
+          <td><code style="font-family:var(--mono);font-size:12px">customer_age</code> ✦</td>
+          <td><span class="type-badge type-int">int</span></td>
+          <td><em>Engineered</em> — age derived from <code style="font-family:var(--mono);font-size:11px">dob</code></td>
+          <td><code style="font-family:var(--mono);font-size:11px">34</code></td>
+          <td>Age-band segmentation, targeted offers</td>
+        </tr>
+        <tr style="background:rgba(212,82,42,.04)">
+          <td><code style="font-family:var(--mono);font-size:12px">revenue_band</code> ✦</td>
+          <td><span class="type-badge type-str">string</span></td>
+          <td><em>Engineered</em> — order value bucketed into tiers</td>
+          <td><code style="font-family:var(--mono);font-size:11px">mid</code></td>
+          <td>Basket-size analysis, pricing strategy</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:.8rem;color:var(--ink3);margin-top:.6rem">✦ Engineered columns added during Phase 3</p>
+</section>
+
+<div class="divider"></div>
+
+<!-- DATA QUALITY -->
+<section id="cleaning">
+  <p class="section-tag">Phase 2 Output</p>
+  <h2>Quality issues found</h2>
+  <p style="color:var(--ink2);max-width:60ch;margin-bottom:1.5rem;font-size:.95rem">Running an automated profiling pass over 48,203 raw rows surfaced four categories of issues to address before analysis.</p>
+
+  <div class="issues-grid">
+    <div class="issue-card missing">
+      <div class="issue-pct" style="color:#c2410c">8.3%</div>
+      <h4 style="color:#9a3412">Missing values</h4>
+      <p><strong>region</strong> null in 4,002 rows; <strong>dob</strong> null in 892 rows. Likely MAR — customers who didn't register fully.</p>
+    </div>
+    <div class="issue-card dupes">
+      <div class="issue-pct" style="color:#b91c1c">347</div>
+      <h4 style="color:#991b1b">Duplicate rows</h4>
+      <p>347 exact duplicate <strong>order_id</strong> entries — likely from a failed webhook retry. Safe to drop.</p>
+    </div>
+    <div class="issue-card format">
+      <div class="issue-pct" style="color:#1d4ed8">6 formats</div>
+      <h4 style="color:#1e3a8a">Date formatting</h4>
+      <p><strong>order_date</strong> uses 6 mixed formats: <code style="font-family:var(--mono);font-size:11px">DD/MM/YY</code>, <code style="font-family:var(--mono);font-size:11px">YYYY-MM-DD</code>, <code style="font-family:var(--mono);font-size:11px">March 15 2024</code>, and more. Standardise to ISO 8601.</p>
+    </div>
+    <div class="issue-card outlier">
+      <div class="issue-pct" style="color:#15803d">12 rows</div>
+      <h4 style="color:#14532d">Outliers</h4>
+      <p><strong>order_value</strong> has 12 rows &gt; £50,000 (z-score &gt; 4.5). Confirmed as B2B bulk orders — keep but flag with a <code style="font-family:var(--mono);font-size:11px">is_bulk</code> column.</p>
+    </div>
+  </div>
+
+  <!-- Cleaning pipeline -->
+  <div style="margin-top:2.5rem">
+    <h3 style="font-size:1.1rem;font-weight:600;margin-bottom:.5rem">Cleaning pipeline</h3>
+    <p style="font-size:.9rem;color:var(--ink2);margin-bottom:1rem">Each step maps directly to a function in <code style="font-family:var(--mono);font-size:12px;background:var(--surface2);padding:1px 5px;border-radius:3px">clean_data.py</code></p>
+    <div class="pipeline">
+      <div class="pipe-step">📥 Raw CSV</div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">Normalise columns</div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">Drop duplicates</div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">Parse dates</div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">Impute / drop nulls</div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">Standardise text</div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">Feature engineering</div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step" style="background:var(--ink);color:#fff;border-color:var(--ink)">📦 Clean CSV</div>
+    </div>
+  </div>
+
+  <!-- Tools used -->
+  <div style="margin-top:2rem">
+    <p style="font-size:.85rem;font-weight:600;color:var(--ink2);margin-bottom:.6rem;text-transform:uppercase;letter-spacing:.06em;font-family:var(--mono)">Tools used</p>
+    <div class="tools-row">
+      <span class="tool-chip"><span class="tool-dot" style="background:#3572a5"></span>Python 3.11</span>
+      <span class="tool-chip"><span class="tool-dot" style="background:#e77f24"></span>Pandas 2.x</span>
+      <span class="tool-chip"><span class="tool-dot" style="background:#4c72b0"></span>NumPy</span>
+      <span class="tool-chip"><span class="tool-dot" style="background:#2bb673"></span>ydata-profiling</span>
+      <span class="tool-chip"><span class="tool-dot" style="background:#336791"></span>PostgreSQL / SQL</span>
+      <span class="tool-chip"><span class="tool-dot" style="background:#f05033"></span>Git</span>
+      <span class="tool-chip"><span class="tool-dot" style="background:#2dba4e"></span>Jupyter Notebook</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- DELIVERABLES -->
+<section id="deliverables">
+  <p class="section-tag">Submit These</p>
+  <h2>Deliverables</h2>
+  <p style="color:var(--ink2);max-width:60ch;margin-bottom:1.5rem;font-size:.95rem">Four concrete outputs that demonstrate completion of all three phases. Each maps to a specific audience — GitHub for technical reviewers, LinkedIn for professional visibility.</p>
+
+  <div class="deliverables-grid">
+    <div class="card github">
+      <div class="card-icon">📖</div>
+      <h3>Data dictionary</h3>
+      <p>A Markdown or CSV file documenting every column — name, type, description, sample values, and business relevance.</p>
+      <span class="card-badge">GitHub · docs/data_dictionary.md</span>
+    </div>
+    <div class="card github">
+      <div class="card-icon">🧹</div>
+      <h3>Cleaning script</h3>
+      <p>A reproducible Python or SQL script that takes the raw file as input and outputs the clean dataset in one command.</p>
+      <span class="card-badge">GitHub · src/clean_data.py</span>
+    </div>
+    <div class="card github">
+      <div class="card-icon">📦</div>
+      <h3>Cleaned dataset</h3>
+      <p>The final analysis-ready CSV or Parquet file with all transformations applied and feature-engineered columns appended.</p>
+      <span class="card-badge">GitHub · data/clean/transactions_clean.csv</span>
+    </div>
+    <div class="card linkedin">
+      <div class="card-icon">🎬</div>
+      <h3>LinkedIn walkthrough video</h3>
+      <p>A 3–5 minute screen-recorded video covering the data quality issues you found and how you resolved them.</p>
+      <span class="card-badge">LinkedIn · video post</span>
+    </div>
+  </div>
+
+  <!-- Video CTA -->
+  <div class="video-cta">
+    <div>
+      <h3>Record your LinkedIn video</h3>
+      <p style="margin-bottom:1.25rem">Cover these four beats: (1) dataset overview &amp; dictionary, (2) top 3 quality issues, (3) live demo of the cleaning script, (4) before/after row count and schema.</p>
+      <a href="https://www.loom.com" target="_blank" class="btn" style="background:rgba(255,255,255,.12);color:#fff;font-size:13px;border:1px solid rgba(255,255,255,.15)">
+        Record with Loom ↗
+      </a>
+    </div>
+    <div class="video-thumb" title="Video placeholder">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M8 5v14l11-7z"/></svg>
+      <span>3–5 min</span>
+    </div>
+  </div>
+</section>
+
+<!-- GITHUB STRUCTURE -->
+<section>
+  <p class="section-tag">Repository layout</p>
+  <h2>Suggested GitHub structure</h2>
+  <div class="code-card" style="margin-top:1.25rem;max-width:560px">
+    <div class="code-header">
+      <div class="code-dots">
+        <i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>
+      </div>
+      <span>repo structure</span>
+    </div>
+    <pre><span class="str">data-wrangling-intern/</span>
+├── <span class="var">data/</span>
+│   ├── raw/
+│   │   └── <span class="str">transactions.csv</span>          <span class="cm"># original (gitignored if PII)</span>
+│   └── clean/
+│       └── <span class="str">transactions_clean.csv</span>    <span class="cm"># final output</span>
+├── <span class="var">docs/</span>
+│   ├── <span class="str">data_dictionary.md</span>
+│   └── <span class="str">quality_report.html</span>          <span class="cm"># ydata-profiling output</span>
+├── <span class="var">src/</span>
+│   └── <span class="str">clean_data.py</span>
+├── <span class="var">notebooks/</span>
+│   └── <span class="str">01_eda_and_profiling.ipynb</span>
+├── <span class="str">requirements.txt</span>
+└── <span class="str">README.md</span></pre>
+  </div>
+</section>
+
+<footer>
+  Built for the Data Internship Programme · Module 1: Data Immersion &amp; Wrangling
+</footer>
+
+</body>
+</html>
